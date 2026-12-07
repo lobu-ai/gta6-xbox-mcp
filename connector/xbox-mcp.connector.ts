@@ -89,24 +89,8 @@ const action = (name: string, kind: 'read' | 'write', inputSchema: Record<string
 
 export default class XboxConnector extends ConnectorRuntime {
   readonly definition = {
-    key: 'xbox-mcp', name: 'Xbox live console', version: '0.6.2',
-    description: 'Watch and play your own Xbox. The connection signs in with the Microsoft account that owns the console; ' +
-      'remote features must be on (Xbox Settings > Devices & connections > Remote features) and the console on. Every reply while connected carries summary (one line: screen, mission, objective, ' +
-      'prompt, last subtitle, compass markers, running task), the same fields structured, events since your previous call, and ' +
-      'next: {call, input, why}, the call that moves the game forward from here. Keep playing until the goal is done: after ' +
-      'every reply make the next call (next, or a better one when you know more) and never end your turn while the goal is ' +
-      'open. A reply without a tool call ends your turn, and a running task stops 15 s later. A refusal or a failed task is ' +
-      'information, not a reason to stop: read it, call state, and try another way. Stop only when the person says so, takes ' +
-      'the controller, or the goal is done. ' +
-      'The agent starts without the controller and must call control take before any input: it is refused while the person ' +
-      'is playing with their own controller, and when they pick it up later every input is refused (person_playing) until they ' +
-      'put it down and the agent takes control again. ' +
-      'Loop: state (starts the stream) -> control take -> menu read_mission if the mission is unknown -> go toward the compass marker of the ' +
-      'objective -> wait -> interact when a prompt shows -> wait for cutscene_end or gameplay. go runs in the receiver at frame ' +
-      'rate; keep calling wait (or state) at least every 15 s or the task stops on its own. press, hold and release drive the ' +
-      'controller directly for anything else. The stream stops after five idle minutes. Before playing, read ' +
-      'the installed "xbox-live-copilot" skill via client.skills.get. Use available guides for ' +
-      'mission context. Where the player is in the story comes from menu read_mission, not from memory.',
+    key: 'xbox-mcp', name: 'Xbox live console', version: '0.6.3',
+    description: 'Play your Xbox with an AI agent. Turn on Remote features and sign in with the Microsoft account that owns your console.',
     authSchema: {
       methods: [{
         type: 'oauth' as const,
@@ -139,6 +123,7 @@ export default class XboxConnector extends ConnectorRuntime {
         epoch, control_key,
         watch,
       }, []),
+        'Before driving, load the xbox-live-copilot skill with client.skills.get. ' +
         'The fast way to know where things stand, without an image. Starts the stream if idle (answers state "connecting" until ' +
         'it is up). Returns summary; screen (gameplay, cutscene, idle_camera, pause_menu, menu, disconnected, black) and how long it has been ' +
         'so; mission (chapter and name, once read from the pause menu); objective (the last instruction line, e.g. "Go to the ' +

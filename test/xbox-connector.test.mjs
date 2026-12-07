@@ -42,7 +42,7 @@ function jpegSize(output) {
 
 test('the connector exposes state, look, wait, the autopilot and controller actions, and points to the copilot skill', () => {
   const { definition } = new XboxConnector();
-  assert.equal(definition.version, '0.6.2');
+  assert.equal(definition.version, '0.6.3');
   const [auth] = definition.authSchema.methods;
   assert.equal(definition.authSchema.methods.length, 1);
   assert.equal(auth.type, 'oauth');
@@ -51,12 +51,12 @@ test('the connector exposes state, look, wait, the autopilot and controller acti
   assert.deepEqual(auth.requiredScopes, ['XboxLive.signin', 'XboxLive.offline_access']);
   assert.match(auth.authorizationUrl, /^https:\/\/login\.microsoftonline\.com\/consumers\//);
   assert.deepEqual(Object.keys(definition.optionsSchema.properties), ['console_name', 'receiver_origin']);
-  assert.match(definition.description, /xbox-live-copilot/);
-  assert.match(definition.description, /every 15 s/);
+  assert.match(definition.description, /Remote features/);
+  assert.ok(definition.description.length <= 160);
   const tools = definition.actions;
   assert.deepEqual(Object.keys(tools), ['status', 'state', 'look', 'wait', 'control', 'go', 'interact', 'menu', 'stop', 'press', 'hold',
     'release', 'disconnect']);
-  assert.match(definition.description, /never end your turn while the goal is open/);
+  assert.match(tools.state.description, /xbox-live-copilot/);
   for (const name of ['status', 'state', 'look', 'wait']) assert.equal(tools[name].kind, 'read');
   for (const name of ['control', 'go', 'interact', 'menu', 'stop', 'press', 'hold', 'release', 'disconnect']) assert.equal(tools[name].kind, 'write');
   for (const name of ['state', 'look', 'wait', 'stop', 'release']) assert.deepEqual(tools[name].inputSchema.required, [], name);
