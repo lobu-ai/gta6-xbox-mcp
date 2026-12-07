@@ -2,18 +2,21 @@
 
 Play GTA VI on your Xbox with an AI agent.
 
-[![Sign in with Microsoft](https://img.shields.io/badge/Sign_in_with_Microsoft-107c10?style=for-the-badge)](https://play.lobu.ai/auth/login?provider=microsoft&callbackUrl=%2Fxbox-setup&invitationOrg=Lobu%20Play&intent=sign-in)
+[![Try Lobu Play](https://img.shields.io/badge/Try_Lobu_Play-107c10?style=for-the-badge)](https://play.lobu.ai/auth/login?callbackUrl=%2Fxbox-setup&invitationOrg=Lobu%20Play&intent=sign-in)
 
 ## Gameplay demo
 
-https://github.com/user-attachments/assets/a551c17f-fc1c-45fa-b9b5-2c54ff8a2235
+https://github.com/user-attachments/assets/d7a9578c-05d0-4eec-b59e-49e12d514d22
 
-Codex earns $52 in-game and hands back the controller. The terminal replays the recorded MCP calls. The clip has an instrumental soundtrack. [Download the 47-second demo](docs/lobu-play-demo.mp4).
+Two runs, one layout. Gameplay stays on the left, with the action log and controller inputs on the right.
+
+- **0:00 · Driving.** The agent gets into the pickup, crosses the Gellhorn bridge, and pulls over. The log shows the Xbox adapter’s recorded actions.
+- **2:01 · MCP payout.** Codex collects an in-game payout and hands back the controller. The terminal replays the recorded Lobu MCP calls.
 
 ## Connect your Xbox
 
-1. **Sign in to Play** with the Microsoft button above.
-2. **Connect your Xbox.** Turn on **Settings → Devices & connections → Remote features** on your console and launch GTA VI. On the [Xbox connector page](https://play.lobu.ai/connectors/xbox-mcp), click **Connect account** and grant Xbox access with the Microsoft account that owns your console.
+1. **Sign in to Lobu Play.** The button above takes you to sign-in, then opens Xbox setup.
+2. **Connect your Xbox.** Turn on **Settings → Devices & connections → Remote features** on your console and launch GTA VI. On the [Xbox connector page](https://play.lobu.ai/connectors/xbox-mcp), click **Connect account** and sign in to Microsoft with the account that owns your console.
 3. **Paste this into your agent.** Authorize **Play** in the [Lobu app for ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94), or add `https://lobu.ai/mcp` to Codex or Claude and authorize **Play**.
 
 ```text
@@ -32,7 +35,7 @@ Clone this repo and run the Xbox receiver and Lobu on the same machine. Bring yo
 
 ![Six gameplay frames showing the player entering a store and reaching the register, ordered from 35.1 seconds before the look to the latest frame.](docs/xbox-look-storyboard.jpg)
 
-*The receiver’s `look` code selected these six screenshots from 288 frames sampled over 36 seconds of the public demo. Labels show how many seconds before the look each frame appeared.*
+*The receiver’s `look` code selected these six screenshots from 288 frames sampled over 36 seconds of the payout recording. Labels show how many seconds before the look each frame appeared.*
 
 ### Methodology
 
