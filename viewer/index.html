@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live View</title>
+  <link rel="stylesheet" href="/viewer.css">
+  <script type="module" src="/viewer.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Live View</h1>
+      <div class="controls">
+        <button id="xbox" type="button">Watch Xbox</button>
+        <button id="tab" type="button">Preview browser tab</button>
+        <button id="stop" type="button">Stop</button>
+      </div>
+    </header>
+    <p id="status" role="status"></p>
+    <div class="screen">
+      <img id="frame" alt="Live Xbox screen" hidden>
+      <video id="local-tab" autoplay muted playsinline hidden></video>
+    </div>
+  </main>
+</body>
+</html>

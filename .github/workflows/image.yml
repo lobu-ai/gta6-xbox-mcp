@@ -1,0 +1,73 @@
+name: Build Xbox image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test
+        run: docker build --platform linux/amd64 --file deploy/Dockerfile --target test .
+      - name: Build
+        env:
+          IMAGE: lobu-play
+        run: |
+          docker build --platform linux/amd64 --file deploy/Dockerfile \
+            --label org.opencontainers.image.source=https://github.com/lobu-ai/lobu-play \
+            --tag "$IMAGE:$GITHUB_SHA" .
+      - name: Check receiver startup
+        env:
+          IMAGE: lobu-play
+        run: |
+          docker run -d --name xbox-receiver --read-only --tmpfs /tmp --network none \
+            --cap-drop ALL --security-opt no-new-privileges "$IMAGE:$GITHUB_SHA"
+          trap 'docker rm -f xbox-receiver >/dev/null' EXIT
+          for ((attempt = 1; attempt <= 20; attempt++)); do
+            if docker exec xbox-receiver node -e '
+              fetch("http://127.0.0.1:18744/v2/xbox/status", { method: "POST" })
+                .then(async r => {
+                  if (r.status !== 401 || (await r.json()).state !== "sign_in_missing") process.exit(1);
+                })
+                .catch(() => process.exit(1));
+            '; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs xbox-receiver
+          exit 1
+      - name: Check synthetic startup
+        env:
+          IMAGE: lobu-play
+        run: |
+          XBOX_SYNTHETIC_GRANT="$(openssl rand -hex 32)"
+          export XBOX_SYNTHETIC_GRANT
+          docker run -d --name xbox-synthetic --read-only --tmpfs /tmp --network none \
+            --cap-drop ALL --security-opt no-new-privileges \
+            -e XBOX_SYNTHETIC_GRANT -e XBOX_MODE=synthetic "$IMAGE:$GITHUB_SHA" node src/main.mjs
+          trap 'docker rm -f xbox-synthetic >/dev/null' EXIT
+          for ((attempt = 1; attempt <= 20; attempt++)); do
+            if docker exec xbox-synthetic node -e '
+              fetch("http://127.0.0.1:18743/healthz")
+                .then(async r => ({ status: r.status, ...(await r.json()) }))
+                .then(r => { if (r.status !== 200 || !r.ok || r.mode !== "synthetic") process.exit(1); })
+                .catch(() => process.exit(1));
+            '; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs xbox-synthetic
+          exit 1

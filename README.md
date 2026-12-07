@@ -1,0 +1,70 @@
+# Lobu Play
+
+An agent watches and plays a real Xbox through the Lobu connector `xbox-mcp`. Each person signs in on their own Lobu connection with the Microsoft account that owns their console. The receiver holds that person's Xbox Remote Play session, decodes the video, reads the screen, steers with an autopilot and drives a virtual controller. The agent calls it through Lobu.
+
+## Gameplay demo
+
+[![Watch Codex control an Xbox and collect $52 in-game](docs/lobu-play-demo.jpg)](docs/lobu-play-demo.mp4)
+
+[Download the 76-second MP4](docs/lobu-play-demo.mp4). The game footage is from a real Xbox session. The terminal shows an edited replay of the recorded MCP calls. The controller visualization uses the recorded Xbox inputs. Narration and music were added in the edit.
+
+## Run the receiver
+
+Install Node.js 26+, Bun, FFmpeg and Tesseract with English language data. Then install the locked dependencies and start the receiver.
+
+```sh
+bun install --frozen-lockfile
+npm start
+```
+
+The receiver binds to `127.0.0.1:18744`. In another terminal, verify that the status route responds with HTTP 401 and `"state":"sign_in_missing"` without a Microsoft session.
+
+```sh
+curl -i -X POST http://127.0.0.1:18744/v2/xbox/status
+```
+
+Live play requires a Remote Play-enabled Xbox, the Microsoft account that owns it, and a Lobu connection configured with [the Xbox connector](connector/xbox-mcp.connector.ts) and Microsoft OAuth. The connector defaults to the local receiver. Set `receiver_origin` for a remote deployment. The bundled connector accepts HTTPS under `.lobu.ai` or `.ts.net`, plus HTTP on `127.0.0.1` for a connector running on the same machine. The receiver defaults to loopback. Set `XBOX_BIND_HOST` and `XBOX_PORT` if your reverse proxy needs a different bind address or port.
+
+Run the automated checks without connecting an Xbox.
+
+```sh
+npm test
+npm run check:connector
+```
+
+## Try it without an Xbox
+
+The synthetic runtime generates its own frames and exercises the session, screenshot and controller APIs. In one terminal:
+
+```sh
+export XBOX_SYNTHETIC_GRANT="$(openssl rand -hex 32)"
+printf 'Synthetic test grant: %s\n' "$XBOX_SYNTHETIC_GRANT"
+npm run start:synthetic
+```
+
+In a second terminal, use the grant from the first terminal to list the simulated console.
+
+```sh
+curl http://127.0.0.1:18743/healthz
+XBOX_SYNTHETIC_GRANT='<grant printed by the first terminal>'
+curl -fsS -X POST http://127.0.0.1:18743/v1/consoles \
+  -H "Authorization: Bearer $XBOX_SYNTHETIC_GRANT" \
+  -H 'Content-Type: application/json' --data '{}'
+unset XBOX_SYNTHETIC_GRANT
+```
+
+The receiver [agent tool design](CHATGPT-AGENT-DESIGN.md) explains the screen-to-action loop. The [copilot skill](connector/xbox-live-copilot.skill.md) describes tool usage and controller handoff.
+
+## Optional local viewer
+
+The included viewer can read frames from a separate local adapter that already implements `GET /frame`. The viewer cannot connect to an Xbox by itself. If you have a compatible adapter running, pass its endpoint file to the viewer.
+
+```sh
+node viewer/server.mjs /path/to/adapter/.state/endpoint.json
+```
+
+Open the loopback URL printed by the viewer and keep the generated viewing key private.
+
+## License and credits
+
+Lobu Play source is available under the [MIT License](LICENSE). Dependencies retain their own licenses. Game footage and minimap captures depict third-party game material and are outside the software license. See [third-party notices](THIRD_PARTY_NOTICES.md).
