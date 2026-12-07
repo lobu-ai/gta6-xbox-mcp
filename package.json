@@ -16,5 +16,6 @@
     "typescript": "5.9.3",
     "@types/node": "24.10.1"
   },
+  "overrides": { "tar": "8.1.4" },
   "engines": { "node": ">=26" }
 }
