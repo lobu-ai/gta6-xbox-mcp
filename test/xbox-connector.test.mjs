@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { test } from 'node:test';
@@ -42,7 +42,7 @@ function jpegSize(output) {
 
 test('the connector exposes state, look, wait, the autopilot and controller actions, and points to the copilot skill', () => {
   const { definition } = new XboxConnector();
-  assert.equal(definition.version, '0.6.3');
+  assert.equal(definition.version, '0.6.4');
   const [auth] = definition.authSchema.methods;
   assert.equal(definition.authSchema.methods.length, 1);
   assert.equal(auth.type, 'oauth');
@@ -54,16 +54,17 @@ test('the connector exposes state, look, wait, the autopilot and controller acti
   assert.match(definition.description, /Remote features/);
   assert.ok(definition.description.length <= 160);
   const tools = definition.actions;
-  assert.deepEqual(Object.keys(tools), ['status', 'state', 'look', 'wait', 'control', 'go', 'interact', 'menu', 'stop', 'press', 'hold',
+  assert.deepEqual(Object.keys(tools), ['status', 'state', 'look', 'wait', 'control', 'go', 'interact', 'menu', 'stop', 'press', 'guide', 'hold',
     'release', 'disconnect']);
   assert.match(tools.state.description, /xbox-live-copilot/);
   for (const name of ['status', 'state', 'look', 'wait']) assert.equal(tools[name].kind, 'read');
-  for (const name of ['control', 'go', 'interact', 'menu', 'stop', 'press', 'hold', 'release', 'disconnect']) assert.equal(tools[name].kind, 'write');
+  for (const name of ['control', 'go', 'interact', 'menu', 'stop', 'press', 'guide', 'hold', 'release', 'disconnect']) assert.equal(tools[name].kind, 'write');
   for (const name of ['state', 'look', 'wait', 'stop', 'release']) assert.deepEqual(tools[name].inputSchema.required, [], name);
   assert.deepEqual(tools.go.inputSchema.required, ['epoch', 'target']);
   assert.deepEqual(tools.interact.inputSchema.required, ['epoch']);
   assert.deepEqual(tools.menu.inputSchema.required, ['action']);
   assert.deepEqual(tools.press.inputSchema.required, ['epoch', 'button']);
+  assert.deepEqual(tools.guide.inputSchema.required, ['epoch', 'control_key']);
   assert.deepEqual(tools.hold.inputSchema.required, ['epoch', 'inputs']);
   // The schema offers exactly what the receiver accepts.
   const props = name => tools[name].inputSchema.properties;
@@ -136,6 +137,34 @@ test('a first state answers connecting, then state reads text, look returns a JP
   assert.match((await f.call('wait', { control_key, for: ['bogus'] })).error, /for must/);
   assert.equal((await f.read('disconnect', { control_key })).state, 'idle');
   assert.equal(fake.closed(), true);
+});
+
+test('Guide is account-scoped and sends one short standalone press through the connector', async t => {
+  const playerTag = createHash('sha256').update('uhs-player').digest('hex').slice(0, 10);
+  const f = await setup(t, { guideTenants: new Set([playerTag]) });
+  const other = await f.postAs('other', 'state');
+  assert.equal(other.status, 200);
+  assert.equal((await f.postAs('other', 'guide', { epoch: other.body.epoch })).status, 403);
+  assert.ok(!f.streams[0].packets.some(packet => packet.Nexus));
+
+  const { epoch } = await f.read('state');
+  assert.match((await f.call('guide', { epoch })).error, /do not have the controller/);
+  const { control_key } = await f.read('control', { epoch, action: 'take' });
+  assert.match((await f.call('guide', { epoch, control_key: randomUUID() })).error, /Another session/);
+  assert.match((await f.call('guide', { epoch, control_key, duration_ms: 1000 })).error, /invalid request/);
+  await f.read('hold', { epoch, control_key, inputs: [{ button: 'RightTrigger', value: 0.8 }] });
+  const guide = await f.read('guide', { epoch, control_key });
+  assert.equal(guide.pressed, 'Nexus');
+  assert.equal(guide.duration_ms, 100);
+  assert.equal(guide.completed, true);
+  assert.deepEqual(guide.controller.held, []);
+
+  const packets = f.streams[1].packets.filter(packet => !packet.meta);
+  const firstGuide = packets.findIndex(packet => packet.Nexus === 1);
+  assert.ok(firstGuide > 0);
+  assert.ok(!packets[firstGuide - 1].RightTrigger);
+  assert.ok(packets.filter(packet => packet.Nexus).every(packet => !packet.RightTrigger));
+  assert.ok(!packets.at(-1).Nexus);
 });
 
 test('through the connector, go walks to a marker until a prompt shows, interact uses it, and menu reads the mission', async t => {

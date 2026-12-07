@@ -75,6 +75,7 @@ These come back as the reason of a failed call or in `status.last_error`. Pass t
 
 ## 5. Raw controls
 - `press {epoch, button, duration_ms}` for menus and one-off actions (A selects, B backs out, D-pad moves). `hold {epoch, inputs}` for anything the autopilot does not do. Add `image: true` only when you need to see the result.
+- When the person asks you to open the Xbox system Guide, use `guide {epoch, control_key, image: true}` if the receiver operator has enabled it for their account. Inspect the resulting screen before choosing anything. Confirm capture on screen before saying a recording started.
 - Stick polarity: `LeftThumbXAxis` -1 left, +1 right; `LeftThumbYAxis` -1 stick forward, +1 stick back. On the Dodo seaplane, positive `LeftThumbYAxis` was nose up.
 - Twitch combat, tight traffic and flight are hard at this latency, not off limits. `menu pause` to plan, then use short holds with `image: true` and check each result. If you keep failing, tell the person what is going wrong and offer them the controller, while you keep trying.
 - Marker colours, camera turn speed and stuck detection are calibrated on a handful of frames. If `go` swings past the marker, never finds a marker you can see in `look`, or reports stuck while moving, say so and fall back to short holds.

@@ -3,7 +3,7 @@ import { ConnectorRuntime, type ActionContext, type ActionResult } from '@lobu/c
 // this connector forwards one bounded request per action with the caller's Microsoft sign-in. Lobu hands the
 // connector a placeholder for the access token and swaps the real one into the Authorization header on the way out,
 // so the receiver signs in to Xbox Live as the caller and serves only that caller's console.
-const operations = ['status', 'state', 'look', 'wait', 'control', 'go', 'interact', 'menu', 'stop', 'press', 'hold', 'release', 'disconnect'];
+const operations = ['status', 'state', 'look', 'wait', 'control', 'go', 'interact', 'menu', 'stop', 'press', 'guide', 'hold', 'release', 'disconnect'];
 
 const defaultReceiver = 'http://127.0.0.1:18744';
 
@@ -89,7 +89,7 @@ const action = (name: string, kind: 'read' | 'write', inputSchema: Record<string
 
 export default class XboxConnector extends ConnectorRuntime {
   readonly definition = {
-    key: 'xbox-mcp', name: 'Xbox live console', version: '0.6.3',
+    key: 'xbox-mcp', name: 'Xbox live console', version: '0.6.4',
     description: 'Play your Xbox with an AI agent. Turn on Remote features and sign in with the Microsoft account that owns your console.',
     authSchema: {
       methods: [{
@@ -208,6 +208,9 @@ export default class XboxConnector extends ConnectorRuntime {
         image,
       }, ['epoch', 'button']), 'Presses one button, trigger or stick direction for duration_ms, then lets it go. Menus: A selects, ' +
         'B backs out, D-pad moves. Ends a running task. Needs the epoch and live video.'),
+      guide: action('Tap the Xbox Guide button', 'write', object({ epoch, control_key, image }, ['epoch', 'control_key']),
+        'Taps the Xbox system button once. Requires live video, control ownership, and receiver opt-in for the account. ' +
+        'Ends a running task and releases held inputs first. Use look to check which screen opened.'),
       hold: action('Hold Xbox controller inputs', 'write', object({
         epoch, control_key,
         inputs: { type: 'array', minItems: 1, maxItems: 4, items: object({
