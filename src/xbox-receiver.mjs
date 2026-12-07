@@ -32,7 +32,7 @@ const reasons = {
 };
 const explain = ({ code, consoles }) => (reasons[code] ?? 'The Xbox stream could not start (' + code + ').') +
   (consoles?.length ? ' Consoles: ' + consoles.join(', ') + '.' : '');
-const operations = ['status', 'state', 'look', 'wait', 'control', 'go', 'interact', 'menu', 'stop', 'press', 'hold', 'release', 'disconnect'];
+const operations = ['status', 'state', 'look', 'wait', 'control', 'go', 'interact', 'menu', 'stop', 'press', 'guide', 'hold', 'release', 'disconnect'];
 const route = new RegExp('^/v2/xbox/(' + operations.join('|') + ')$');
 const legacyRoute = /^\/v1\/xbox\/[a-z]+$/;
 const maxWaitMs = 14_000;
@@ -148,7 +148,7 @@ export function nextStep(snap, task, { epoch, control = 'agent', ended = false, 
 // leaseMs after the last call, so nothing keeps playing once the agent goes quiet.
 function createSession({ connect, report: tell, admit, ocr, startRecording = () => null, connectWaitMs = 14_000, idleMs = 300_000, retryMs = 30_000,
   stallMs = 15_000, staleInputMs = 2500, leaseMs = 15_000, perceptionTickMs = 250, quietIdleMs, handBackMs, inputGraceMs = 6000,
-  personQuietMs = 20_000, takeCheckMs = 3000 }) {
+  personQuietMs = 20_000, takeCheckMs = 3000, allowGuide = false }) {
   let live, connecting, cancelConnect = false, lastError, retryAt = 0, lastUsed = 0, lastCall = 0, inFlight = 0, lastDisconnect;
   let identity, consoleName, touched = performance.now();
   // The recording of the current stream, when this player is recorded (src/recorder.mjs). Everything the session
@@ -540,8 +540,13 @@ function createSession({ connect, report: tell, admit, ocr, startRecording = () 
       const watch = current.control.owner === 'agent' && !isDriver(current);
       return { ...stateOf(current, watch), menu_action: result, ...(wantImage ? await image(current, undefined, watch) : {}) };
     }
-    if (op !== 'press' && op !== 'hold') throw fail('unknown operation', 404);
-    const request = op === 'press' ? validatePress(input) : validateHold(input);
+    const guide = op === 'guide';
+    const press = op === 'press' || guide;
+    if (!press && op !== 'hold') throw fail('unknown operation', 404);
+    if (guide && !allowGuide) throw fail('Xbox Guide is disabled for this console account', 403);
+    if (guide) record(input, ['epoch', 'image']);
+    const request = guide ? { button: 'Nexus', value: 1, duration_ms: 100, image: flag(input.image, 'image') }
+      : press ? validatePress(input) : validateHold(input);
     if (!live) {
       try { begin(); } catch { /* status explains a failed attempt */ }
       throw Object.assign(fail('no live stream; call state or look first', 409), { body: { state: connecting ? 'connecting' : 'idle' } });
@@ -550,9 +555,10 @@ function createSession({ connect, report: tell, admit, ocr, startRecording = () 
     controllable(current, input, key);
     // Manual input takes over from a running task.
     const stopped = current.autopilot.active() ? current.autopilot.stop('manual_input') : null;
-    current.recorder?.note({ stage: 'input', op, ...(op === 'press'
+    if (guide) current.pad.release();
+    current.recorder?.note({ stage: 'input', op, ...(press
       ? { button: request.button, value: request.value, duration_ms: request.duration_ms } : { holds: request.holds }) });
-    if (op === 'press') {
+    if (press) {
       const beforeId = current.look.latestId();
       const result = await current.pad.press(request);
       const shot = request.image ? await image(current, beforeId) : {};
@@ -659,7 +665,7 @@ function consoleChoice(header) {
 // stream and virtual controller. A caller reaches no one else's session. At most maxSessions stream at once.
 // recording(tag) starts a recording for the players the operator records (src/recorder.mjs), or answers null.
 export function createReceiver({ identify, connect, report = () => {}, maxSessions = 2, forgetMs = 30 * 60_000,
-  identifyPerMinute = 30, maxTenants = 256, makeOcr = createOcr, recording = () => null, ...sessionOptions }) {
+  identifyPerMinute = 30, maxTenants = 256, makeOcr = createOcr, recording = () => null, guideTenants = new Set(), ...sessionOptions }) {
   if (typeof identify !== 'function' || typeof connect !== 'function') throw Error('identify and connect are required');
   const sessions = new Map(), identities = new Map(), refused = new Map(), pending = new Map();
   let signIns = { since: 0, count: 0 }, lastForget = performance.now();
@@ -706,7 +712,7 @@ export function createReceiver({ identify, connect, report = () => {}, maxSessio
     }
     const tag = tenantTag(tenant);
     session = createSession({ ...sessionOptions, connect, ocr: makeOcr(), report: event => report({ tenant: tag, ...event }),
-      startRecording: () => recording(tag),
+      startRecording: () => recording(tag), allowGuide: guideTenants.has(tag),
       admit: () => { if (streaming() >= maxSessions) throw busy(); } });
     sessions.set(tenant, session);
     return session;
@@ -798,6 +804,7 @@ async function main() {
   const [{ signIn, startHomeSession }, { openStream, iceServersFrom }, { recordingPlan }] = await Promise.all([
     import('./xbox-session.mjs'), import('./native-xbox-stream.mjs'), import('./recorder.mjs')]);
   const recording = recordingPlan();
+  const guideTenants = new Set((process.env.XBOX_GUIDE_TENANTS ?? '').split(',').map(tag => tag.trim()).filter(tag => /^[a-f0-9]{10}$/.test(tag)));
   const maxSessions = Number(process.env.XBOX_MAX_SESSIONS || 2);
   if (!Number.isInteger(maxSessions) || maxSessions < 1 || maxSessions > 16) throw Error('XBOX_MAX_SESSIONS must be 1..16');
   const host = process.env.XBOX_BIND_HOST || '127.0.0.1';
@@ -806,7 +813,7 @@ async function main() {
   const icePath = process.env.XBOX_ICE_SERVERS_FILE || '/run/xbox-receiver/ice-servers.json';
   const report = event => console.log(JSON.stringify({ at: new Date().toISOString(), ...event }));
   const receiver = createReceiver({
-    maxSessions, report, ...(recording ? { recording } : {}),
+    maxSessions, report, guideTenants, ...(recording ? { recording } : {}),
     identify: accessToken => signIn({ accessToken, signal: AbortSignal.timeout(10_000) }),
     async connect({ identity, consoleName, report: tell, onFailure, onIdleWarning, tap }) {
       const iceServers = await iceServerConfig(icePath, iceServersFrom);

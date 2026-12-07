@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AXES, BUTTONS, TRIGGERS, fail, record, xboxPacket } from './guards.mjs';
 
-// Nexus opens the Xbox guide and system menus, outside any game. It is never pressed.
+// Nexus opens system menus and is reserved for the receiver’s opt-in Guide action.
 export const padInputs = Object.freeze([...BUTTONS.filter(name => name !== 'Nexus'), ...TRIGGERS, ...AXES]);
 const analog = new Set([...AXES, ...TRIGGERS]);
 const pumpMs = 40;
@@ -65,6 +65,7 @@ export function createPad({ input, control, stale = () => false, report = () => 
     packets++;
   };
   const current = () => {
+    if (pressing?.button === 'Nexus') return { Nexus: 1 };
     const value = {};
     for (const [button, hold] of held) value[button] = hold.value;
     if (pressing) value[pressing.button] = pressing.value;

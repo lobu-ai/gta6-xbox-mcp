@@ -55,6 +55,7 @@ Clone this repo and run the Xbox receiver and Lobu on the same machine. Bring yo
 | `interact` | `epoch` | `control_key`, `expect`, `button`, `hold_ms`, `image` | Use the on-screen prompt. |
 | `menu` | `action` | `epoch`, `control_key`, `image` | `pause`, `resume`, `read_mission`, or `read_screen`. |
 | `press` | `epoch`, `button` | `control_key`, `value`, `duration_ms`, `image` | Tap a button, trigger, or stick. |
+| `guide` | `epoch`, `control_key` | `image` | Tap the Xbox Guide button on an account enabled by the receiver operator. |
 | `hold` | `epoch`, `inputs` | `control_key`, `image` | Hold up to four inputs. |
 | `release` | None | `epoch`, `control_key`, `buttons` | Release some or all inputs. |
 | `stop` | None | `epoch`, `control_key` | Stop movement and release inputs. |
