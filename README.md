@@ -8,7 +8,10 @@ Play GTA VI on your Xbox with an AI agent.
 
 https://github.com/user-attachments/assets/a551c17f-fc1c-45fa-b9b5-2c54ff8a2235
 
-Codex earns $52 in-game and hands back the controller. The terminal replays the recorded MCP calls. The clip has an instrumental soundtrack. [Download the 47-second demo](docs/lobu-play-demo.mp4).
+Two runs, one layout. Gameplay stays on the left, with the action log and controller inputs on the right.
+
+- **0:00 · Driving.** The agent gets into the pickup, crosses the Gellhorn bridge, and pulls over. The log shows the Xbox adapter’s recorded actions.
+- **2:01 · MCP payout.** Codex collects an in-game payout and hands back the controller. The terminal replays the recorded Lobu MCP calls.
 
 ## Connect your Xbox
 
@@ -32,7 +35,7 @@ Clone this repo and run the Xbox receiver and Lobu on the same machine. Bring yo
 
 ![Six gameplay frames showing the player entering a store and reaching the register, ordered from 35.1 seconds before the look to the latest frame.](docs/xbox-look-storyboard.jpg)
 
-*The receiver’s `look` code selected these six screenshots from 288 frames sampled over 36 seconds of the public demo. Labels show how many seconds before the look each frame appeared.*
+*The receiver’s `look` code selected these six screenshots from 288 frames sampled over 36 seconds of the payout recording. Labels show how many seconds before the look each frame appeared.*
 
 ### Methodology
 
