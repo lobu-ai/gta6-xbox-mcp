@@ -18,6 +18,12 @@ Codex earns $52 and hands back the controller. The terminal replays the recorded
 
 Your Xbox connection is private to you.
 
+## Run locally
+
+Clone this repo and run the Xbox receiver and Lobu on the same machine. Bring your own Microsoft OAuth app, then connect Codex, Claude Code, or OpenCode to your local Lobu runtime. The bundled Xbox skill shows the agent how to watch, drive, and hand back control. You can call the same operations from the Lobu CLI.
+
+[Local setup and CLI example →](docs/DEVELOPMENT.md#run-lobu-and-the-xbox-receiver-locally)
+
 ## How it works
 
 - **Read the screen.** Remote Play provides the frames. `state` reads the HUD, while `look` shows screenshots.

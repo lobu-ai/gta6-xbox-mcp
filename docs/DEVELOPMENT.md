@@ -1,5 +1,54 @@
 # Development
 
+## Run Lobu and the Xbox receiver locally
+
+You’ll need an Xbox with Remote features enabled, the personal Microsoft account that owns it, and a machine with Node.js 26+, Bun, FFmpeg, and Tesseract with English language data. Use two terminals in the same checkout.
+
+```sh
+git clone https://github.com/lobu-ai/gta6-xbox-mcp.git
+cd gta6-xbox-mcp
+bun install --frozen-lockfile
+npm start
+```
+
+In the second terminal, generate a local encryption key on first setup, then start Lobu. Keep the same key across restarts so Lobu can still read your saved Microsoft connection.
+
+```sh
+if [ ! -e .env ]; then
+  (umask 077; printf 'ENCRYPTION_KEY=%s\n' "$(openssl rand -base64 32)" > .env)
+fi
+npx --yes @lobu/cli@26.0.1 run
+```
+
+If you already have the Lobu CLI installed, you can use `lobu run`. This starts Lobu with its embedded database and loads the bundled connector and `xbox-live-copilot` skill. Your external agent supplies the model. Open the local dashboard URL printed by Lobu. On the **Xbox live console** connector page, configure a Microsoft OAuth app and connect your personal Microsoft account. Register an app that supports personal Microsoft accounts, use the exact **Web** callback shown in the connector setup, and enter the app’s client ID and secret in Lobu. The receiver default is `http://127.0.0.1:18744`, so leave `receiver_origin` empty on a same-machine install.
+
+Use the MCP URL for the local Lobu workspace. With the default port and workspace it is `http://127.0.0.1:8787/mcp/local-install`. For Codex:
+
+```sh
+npx --yes @lobu/cli@26.0.1 connect codex --url http://127.0.0.1:8787/mcp/local-install
+```
+
+Use `claude-code` or `opencode` in place of `codex` for those clients. Complete any client handoff printed by the CLI. Open your agent and ask **“Load the xbox-live-copilot skill and tell me what’s on my Xbox. Watch only.”** The skill also lives in [this repo](../connector/xbox-live-copilot.skill.md).
+
+For a CLI-only check after connecting your account, run:
+
+```sh
+npx --yes @lobu/cli@26.0.1 call run_sdk --context local --org local-install \
+  --arg title='Check my Xbox connection' \
+  --arg script='export default async (_, client) => {
+    const { operations } = await client.operations.listAvailable({ connector_key: "xbox-mcp" });
+    const targets = operations.find(op => op.operation_key === "status")?.execution_targets
+      ?.filter(target => target.executable) ?? [];
+    if (targets.length !== 1) return { available_xboxes: targets };
+    const result = await client.operations.execute({
+      connection_id: targets[0].connection_id, operation_key: "status", input: {}
+    });
+    return result.output;
+  }'
+```
+
+`status` checks the connection without opening a stream. To read the game once your console is on, use `state` with `{ watch: true }` as shown in the [connector example](../README.md#connector-tools). If you have multiple connections, select the one you want using the returned targets.
+
 ## Run the receiver
 
 Install Node.js 26+, Bun, FFmpeg and Tesseract with English language data. Then install the locked dependencies and start the receiver.
