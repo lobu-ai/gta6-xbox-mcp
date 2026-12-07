@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "lobu-xbox-mcp-mvp",
+      "name": "gta6-xbox-mcp",
       "dependencies": {
         "werift": "0.28.0",
       },

@@ -89,7 +89,7 @@ export function altitudeGlyphs(strip) {
   });
 }
 
-// Filled from live frames whose altitude was read off the review image (see XBOX-RECEIVER.md).
+// Calibrated against altitude readings from recorded gameplay frames.
 export const altitudeTemplates = [];
 
 function distance(glyph, template) {

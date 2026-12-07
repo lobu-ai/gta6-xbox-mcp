@@ -22,14 +22,14 @@ jobs:
         run: docker build --platform linux/amd64 --file deploy/Dockerfile --target test .
       - name: Build
         env:
-          IMAGE: lobu-play
+          IMAGE: gta6-xbox-mcp
         run: |
           docker build --platform linux/amd64 --file deploy/Dockerfile \
-            --label org.opencontainers.image.source=https://github.com/lobu-ai/lobu-play \
+            --label org.opencontainers.image.source=https://github.com/lobu-ai/gta6-xbox-mcp \
             --tag "$IMAGE:$GITHUB_SHA" .
       - name: Check receiver startup
         env:
-          IMAGE: lobu-play
+          IMAGE: gta6-xbox-mcp
         run: |
           docker run -d --name xbox-receiver --read-only --tmpfs /tmp --network none \
             --cap-drop ALL --security-opt no-new-privileges "$IMAGE:$GITHUB_SHA"
@@ -50,7 +50,7 @@ jobs:
           exit 1
       - name: Check synthetic startup
         env:
-          IMAGE: lobu-play
+          IMAGE: gta6-xbox-mcp
         run: |
           XBOX_SYNTHETIC_GRANT="$(openssl rand -hex 32)"
           export XBOX_SYNTHETIC_GRANT

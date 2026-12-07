@@ -1,0 +1,9 @@
+.git
+node_modules
+.build
+.env*
+.state
+recordings
+docs
+*.log
+xbox-test-frame.jpg

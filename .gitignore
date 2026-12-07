@@ -2,3 +2,4 @@ node_modules
 .build/
 *.log
 recordings/
+xbox-test-frame.jpg
