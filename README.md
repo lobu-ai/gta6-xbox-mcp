@@ -40,10 +40,10 @@ Clone this repo and run the Xbox receiver and Lobu on the same machine. Bring yo
 ### Methodology
 
 1. **Select frames by what changed.** The receiver compares decoded Xbox Remote Play frames locally. It groups similar frames, gives sudden changes more weight, and keeps the latest frame. `look` sends up to six tiles in one JPEG, ordered oldest to newest, with a minimap crop and subtitle strips when available. `state` returns the HUD and recent events as text.
-2. **Try different ways to drive.** Asking a model for every controller correction made steering stop and start between calls. We also trained a prototype to imitate recorded controller inputs, and its steering was inconsistent in live play.
-3. **Run steering next to the video.** The agent chooses a goal and reacts to game events. The receiver follows the GPS line and player arrow on the minimap, adjusting steering and throttle about eight times a second. We tune the loop against recorded drives and use live drives to check whether it stays on course. Physical controller input ends the agent’s task, and held inputs expire if video stalls.
+2. **Let the agent pick the next action.** It reads the HUD or selected frames, then chooses a waypoint, handles a prompt, or recovers when driving stalls. In our experiments, Gemini Decision 1 took **430–790 ms** per warm frame query and worked best for narrow checks like “Are we blocked?” The slower Flash-Lite vision calls helped interpret the scene. An imitation model predicted stick inputs but wobbled in live driving.
+3. **Steer in the receiver.** The receiver follows the GPS line and player arrow, adjusting steering and throttle about **eight times per second**. We tune it against recordings and check the result in live drives. Physical controller input ends the agent’s task, and held inputs expire if video stalls.
 
-[Read the design notes and driving experiments →](docs/DESIGN.md)
+[Compare the approaches, timings, and live driving results →](docs/DESIGN.md#driving-experiments)
 
 ## Connector tools
 
