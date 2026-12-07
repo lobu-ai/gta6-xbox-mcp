@@ -1,12 +1,18 @@
-# Lobu Play
+# GTA VI Xbox MCP
 
-An agent watches and plays a real Xbox through the Lobu connector `xbox-mcp`. Each person signs in on their own Lobu connection with the Microsoft account that owns their console. The receiver holds that person's Xbox Remote Play session, decodes the video, reads the screen, steers with an autopilot and drives a virtual controller. The agent calls it through Lobu.
+Control GTA VI on your own Xbox from Codex or another MCP client. The receiver streams the game, reads the screen, and sends controller inputs over Xbox Remote Play.
+
+[![Open Lobu Cloud](https://img.shields.io/badge/Open-Lobu_Cloud-24292f?style=for-the-badge)](https://app.lobu.ai/) [![Try locally](https://img.shields.io/badge/Try-local_simulator-186343?style=for-the-badge)](#try-it-without-an-xbox)
 
 ## Gameplay demo
 
-[![Watch Codex control an Xbox and collect $52 in-game](docs/lobu-play-demo.jpg)](docs/lobu-play-demo.mp4)
+https://github.com/user-attachments/assets/a551c17f-fc1c-45fa-b9b5-2c54ff8a2235
 
-[Download the 47-second MP4](docs/lobu-play-demo.mp4). Watch Codex enter the store, collect $52, and return controller access. The game footage, MCP calls, and controller inputs come from the same Xbox session. The Codex terminal shows an edited replay of those calls. The soundtrack is added music.
+Codex enters the store, collects $52, and hands back the controller. The terminal replays the recorded MCP calls alongside the game and controller inputs. [Download the 47-second MP4](docs/lobu-play-demo.mp4).
+
+## Using Lobu Cloud
+
+Open your Lobu Cloud workspace and install the [Xbox connector source](connector/xbox-mcp.connector.ts) as a custom connector. Live play requires a Microsoft OAuth app for personal accounts, the Microsoft account that owns your Remote Play-enabled Xbox, and a receiver reachable from Lobu Cloud. Set `receiver_origin` to the receiver’s HTTPS address. The Xbox gameplay connector currently requires this setup in each workspace. Use the simulator below to try the receiver without an Xbox or Microsoft sign-in.
 
 ## Run the receiver
 
@@ -67,4 +73,4 @@ Open the loopback URL printed by the viewer and keep the generated viewing key p
 
 ## License and credits
 
-Lobu Play source is available under the [MIT License](LICENSE). Dependencies retain their own licenses. Game footage and minimap captures depict third-party game material and are outside the software license. See [third-party notices](THIRD_PARTY_NOTICES.md).
+This project’s source is available under the [MIT License](LICENSE). Dependencies retain their own licenses. Game footage and minimap captures depict third-party game material and are outside the software license. See [third-party notices](THIRD_PARTY_NOTICES.md).
