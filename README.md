@@ -1,10 +1,8 @@
 # GTA VI Xbox MCP
 
-Ask ChatGPT, Codex, or another MCP client to watch and control GTA VI on your own Xbox. The hosted receiver uses Xbox Remote Play.
+Let an AI agent watch and control GTA VI on your Xbox through Remote Play.
 
 [![Connect Xbox with Microsoft](https://img.shields.io/badge/Connect_Xbox_with_Microsoft-107c10?style=for-the-badge)](https://play.lobu.ai/connectors/xbox-mcp)
-
-[Open Lobu in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94) · [Connect another MCP client](https://lobu.ai/mcp/)
 
 ## Gameplay demo
 
@@ -17,10 +15,14 @@ Codex enters the store, collects $52, and hands back the controller. The termina
 1. On your Xbox, enable **Settings → Devices & connections → Remote features**. Turn on the console and launch GTA VI.
 2. Open the [Xbox connector on Lobu Play](https://play.lobu.ai/connectors/xbox-mcp). If you're new to Play, choose **Join Lobu Play** and sign in to Lobu if prompted.
 3. Choose **Connect account** to open Microsoft sign-in. Use the personal Microsoft account that owns your console. Your Xbox connection is private to you.
-4. Open the [Lobu app in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94) and authorize the Play workspace. For Codex, Claude, or another MCP client, connect to `https://lobu.ai/mcp` and authorize that same workspace.
-5. Ask **“What’s on my Xbox right now? Watch only.”** When you're ready, ask the agent to take the controller and give it a goal.
 
 The hosted setup runs the receiver and Microsoft OAuth app for you. The local receiver is for developers who want to run or modify the stack.
+
+## Play with an agent
+
+In ChatGPT, open the [Lobu app](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94). In Codex or Claude, add `https://lobu.ai/mcp` as an MCP server. Sign in to Lobu and grant access to the **Play** workspace.
+
+Start with **“What’s on my Xbox right now? Watch only.”** When you're ready, ask the agent to take the controller and give it a goal.
 
 ## How it works
 
