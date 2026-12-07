@@ -2,7 +2,7 @@
 
 Ask ChatGPT, Codex, or another MCP client to watch and control GTA VI on your own Xbox. The hosted receiver uses Xbox Remote Play.
 
-[![Try Lobu Play](https://img.shields.io/badge/Try_Lobu_Play-107c10?style=for-the-badge)](https://play.lobu.ai/)
+[![Connect Xbox with Microsoft](https://img.shields.io/badge/Connect_Xbox_with_Microsoft-107c10?style=for-the-badge)](https://play.lobu.ai/connectors/xbox-mcp)
 
 [Open Lobu in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94) · [Connect another MCP client](https://lobu.ai/mcp/)
 
@@ -15,8 +15,8 @@ Codex enters the store, collects $52, and hands back the controller. The termina
 ## Connect your Xbox
 
 1. On your Xbox, enable **Settings → Devices & connections → Remote features**. Turn on the console and launch GTA VI.
-2. Open [Lobu Play](https://play.lobu.ai/) and choose **Join Lobu Play**. Sign in to Lobu if prompted.
-3. Open the [Xbox connector](https://play.lobu.ai/connectors/xbox-mcp), choose **Connect account**, and sign in with the personal Microsoft account that owns your console. Your Xbox connection is private to you.
+2. Open the [Xbox connector on Lobu Play](https://play.lobu.ai/connectors/xbox-mcp). If you're new to Play, choose **Join Lobu Play** and sign in to Lobu if prompted.
+3. Choose **Connect account** to open Microsoft sign-in. Use the personal Microsoft account that owns your console. Your Xbox connection is private to you.
 4. Open the [Lobu app in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94) and authorize the Play workspace. For Codex, Claude, or another MCP client, connect to `https://lobu.ai/mcp` and authorize that same workspace.
 5. Ask **“What’s on my Xbox right now? Watch only.”** When you're ready, ask the agent to take the controller and give it a goal.
 
