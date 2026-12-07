@@ -2,7 +2,7 @@
 
 Play GTA VI on your Xbox with an AI agent.
 
-[![Connect Xbox with Microsoft](https://img.shields.io/badge/Connect_Xbox_with_Microsoft-107c10?style=for-the-badge)](https://play.lobu.ai/connectors/xbox-mcp)
+[![Sign in with Microsoft](https://img.shields.io/badge/Sign_in_with_Microsoft-107c10?style=for-the-badge)](https://play.lobu.ai/auth/login?provider=microsoft&callbackUrl=%2Fconnectors%2Fxbox-mcp&invitationOrg=Lobu%20Play&intent=sign-in)
 
 ## Gameplay demo
 
@@ -13,7 +13,7 @@ Codex earns $52 and hands back the controller. The terminal replays the recorded
 ## Connect your Xbox
 
 1. On your Xbox, enable **Settings → Devices & connections → Remote features**. Turn on the console and launch GTA VI.
-2. [Join Play and connect your Xbox](https://play.lobu.ai/connectors/xbox-mcp) with your Microsoft account. Authorize **Play** in [ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94), or add `https://lobu.ai/mcp` to Codex or Claude and authorize **Play** there.
+2. Sign in above and join Play if prompted. On the [Xbox connector page](https://play.lobu.ai/connectors/xbox-mcp), choose **Connect account** to grant Xbox access with the Microsoft account that owns your console. Then authorize **Play** in [ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94), or add `https://lobu.ai/mcp` to Codex or Claude and authorize **Play** there.
 3. Ask **“What’s on my Xbox right now? Watch only.”**
 
 Your Xbox connection is private to you.
