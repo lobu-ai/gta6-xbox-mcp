@@ -2,7 +2,7 @@
 
 Play GTA VI on your Xbox with an AI agent.
 
-[![Sign in with Microsoft](https://img.shields.io/badge/Sign_in_with_Microsoft-107c10?style=for-the-badge)](https://play.lobu.ai/auth/login?provider=microsoft&callbackUrl=%2Fconnectors%2Fxbox-mcp&invitationOrg=Lobu%20Play&intent=sign-in)
+[![Sign in with Microsoft](https://img.shields.io/badge/Sign_in_with_Microsoft-107c10?style=for-the-badge)](https://play.lobu.ai/auth/login?provider=microsoft&callbackUrl=%2Fxbox-setup&invitationOrg=Lobu%20Play&intent=sign-in)
 
 ## Gameplay demo
 
