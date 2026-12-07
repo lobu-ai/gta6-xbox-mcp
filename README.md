@@ -30,9 +30,15 @@ Clone this repo and run the Xbox receiver and Lobu on the same machine. Bring yo
 
 ## How it works
 
-- **Read the game locally.** The receiver processes the Xbox Remote Play frames. `state` returns the HUD and recent events as text. `look` packs up to six frames into one image, keeping the latest view and earlier changes the agent might have missed.
-- **Let the agent set the goal.** In early tests, asking the model for each correction made movement stop and start. The receiver now uses the latest frame to adjust the sticks about eight times a second while the agent decides what to do next.
-- **Hand back control.** Watch calls leave the driver’s task alone. Detected human controller input ends the agent’s task, and held inputs expire if the video stalls.
+![Six gameplay frames showing the player entering a store and reaching the register, ordered from 35.1 seconds before the look to the latest frame.](docs/xbox-look-storyboard.jpg)
+
+*The receiver’s `look` code selected these six screenshots from 288 frames sampled over 36 seconds of the public demo. Labels show how many seconds before the look each frame appeared.*
+
+### Methodology
+
+1. **Select frames by what changed.** The receiver compares decoded Xbox Remote Play frames locally. It groups similar frames, gives sudden changes more weight, and keeps the latest frame. `look` sends up to six tiles in one JPEG, ordered oldest to newest, with a minimap crop and subtitle strips when available. `state` returns the HUD and recent events as text.
+2. **Try different ways to drive.** Asking a model for every controller correction made steering stop and start between calls. We also trained a prototype to imitate recorded controller inputs, and its steering was inconsistent in live play.
+3. **Run steering next to the video.** The agent chooses a goal and reacts to game events. The receiver follows the GPS line and player arrow on the minimap, adjusting steering and throttle about eight times a second. We tune the loop against recorded drives and use live drives to check whether it stays on course. Physical controller input ends the agent’s task, and held inputs expire if video stalls.
 
 [Read the design notes and driving experiments →](docs/DESIGN.md)
 
