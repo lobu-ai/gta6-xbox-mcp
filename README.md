@@ -52,7 +52,7 @@ await client.operations.execute({
 | `stop` | None | `epoch`, `control_key` | Stop movement and release inputs. |
 | `disconnect` | None | `control_key` | Close the stream. |
 
-Use the latest `epoch` from `state` or `look` and the private `control_key` from `control take` when driving. See the [full schema](connector/xbox-mcp.connector.ts) for allowed values and limits, and the [agent guide](connector/xbox-live-copilot.skill.md) for the control loop.
+Agents can load `xbox-live-copilot` and `gta-vi-playbook` from Play with `client.skills.get({ name })`. When driving, use the latest `epoch` and the private `control_key` from `control take`. See the [full schema](connector/xbox-mcp.connector.ts) and [agent guide](connector/xbox-live-copilot.skill.md).
 
 ## Development
 
