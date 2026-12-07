@@ -6,7 +6,7 @@ An agent watches and plays a real Xbox through the Lobu connector `xbox-mcp`. Ea
 
 [![Watch Codex control an Xbox and collect $52 in-game](docs/lobu-play-demo.jpg)](docs/lobu-play-demo.mp4)
 
-[Download the 76-second MP4](docs/lobu-play-demo.mp4). The game footage is from a real Xbox session. The terminal shows an edited replay of the recorded MCP calls. The controller visualization uses the recorded Xbox inputs. Narration and music were added in the edit.
+[Download the 47-second MP4](docs/lobu-play-demo.mp4). Watch Codex enter the store, collect $52, and return controller access. The game footage, MCP calls, and controller inputs come from the same Xbox session. The Codex terminal shows an edited replay of those calls. The soundtrack is added music.
 
 ## Run the receiver
 
