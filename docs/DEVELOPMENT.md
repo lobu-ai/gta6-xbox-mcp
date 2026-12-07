@@ -47,7 +47,7 @@ npx --yes @lobu/cli@26.0.1 call run_sdk --context local --org local-install \
   }'
 ```
 
-`status` checks the connection without opening a stream. To read the game once your console is on, use `state` with `{ watch: true }` as shown in the [connector example](../README.md#connector-tools). If you have multiple connections, select the one you want using the returned targets.
+`status` checks the connection without opening a stream. To read the game once your console is on, use `state` with `{ watch: true }`. If you have multiple connections, select the one you want using the returned targets.
 
 ## Run the receiver
 

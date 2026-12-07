@@ -38,16 +38,6 @@ Clone this repo and run the Xbox receiver and Lobu on the same machine. Bring yo
 
 ## Connector tools
 
-In Lobu MCP's `run_sdk`, call `client.operations.listAvailable({ connector_key: "xbox-mcp" })` to get your connection ID and the schemas.
-
-```ts
-await client.operations.execute({
-  connection_id,
-  operation_key: "state",
-  input: { watch: true },
-});
-```
-
 | Operation | Required inputs | Optional inputs | Result |
 | --- | --- | --- | --- |
 | `status` | None | None | Stream status without starting it. |
