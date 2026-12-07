@@ -8,7 +8,7 @@ Play GTA VI on your Xbox with an AI agent.
 
 https://github.com/user-attachments/assets/a551c17f-fc1c-45fa-b9b5-2c54ff8a2235
 
-Codex earns $52 and hands back the controller. The terminal replays the recorded MCP calls. [Download the 47-second demo](docs/lobu-play-demo.mp4).
+Codex earns $52 in-game and hands back the controller. The terminal replays the recorded MCP calls. The clip has an instrumental soundtrack. [Download the 47-second demo](docs/lobu-play-demo.mp4).
 
 ## Connect your Xbox
 
@@ -30,9 +30,11 @@ Clone this repo and run the Xbox receiver and Lobu on the same machine. Bring yo
 
 ## How it works
 
-- **Read the screen.** Remote Play provides the frames. `state` reads the HUD, while `look` shows screenshots.
-- **Steer between calls.** The agent picks the goal. The receiver follows the minimap route and stops if it loses it.
-- **Hand back control.** Watch calls leave the driver’s task alone. Physical controller movement stops the agent’s task, and held inputs expire if the video stalls.
+- **Read the game locally.** The receiver processes the Xbox Remote Play frames. `state` returns the HUD and recent events as text. `look` packs up to six frames into one image, keeping the latest view and earlier changes the agent might have missed.
+- **Let the agent set the goal.** In early tests, asking the model for each correction made movement stop and start. The receiver now uses the latest frame to adjust the sticks about eight times a second while the agent decides what to do next.
+- **Hand back control.** Watch calls leave the driver’s task alone. Detected human controller input ends the agent’s task, and held inputs expire if the video stalls.
+
+[Read the design notes and driving experiments →](docs/DESIGN.md)
 
 ## Connector tools
 
