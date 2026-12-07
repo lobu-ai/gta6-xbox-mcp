@@ -2,7 +2,7 @@
 
 Play GTA VI on your Xbox with an AI agent.
 
-[![Sign in with Microsoft](https://img.shields.io/badge/Sign_in_with_Microsoft-107c10?style=for-the-badge)](https://play.lobu.ai/auth/login?provider=microsoft&callbackUrl=%2Fxbox-setup&invitationOrg=Lobu%20Play&intent=sign-in)
+[![Try Lobu Play](https://img.shields.io/badge/Try_Lobu_Play-107c10?style=for-the-badge)](https://play.lobu.ai/auth/login?callbackUrl=%2Fxbox-setup&invitationOrg=Lobu%20Play&intent=sign-in)
 
 ## Gameplay demo
 
@@ -15,8 +15,8 @@ Two runs, one layout. Gameplay stays on the left, with the action log and contro
 
 ## Connect your Xbox
 
-1. **Sign in to Play** with the Microsoft button above.
-2. **Connect your Xbox.** Turn on **Settings → Devices & connections → Remote features** on your console and launch GTA VI. On the [Xbox connector page](https://play.lobu.ai/connectors/xbox-mcp), click **Connect account** and grant Xbox access with the Microsoft account that owns your console.
+1. **Sign in to Lobu Play.** The button above takes you to sign-in, then opens Xbox setup.
+2. **Connect your Xbox.** Turn on **Settings → Devices & connections → Remote features** on your console and launch GTA VI. On the [Xbox connector page](https://play.lobu.ai/connectors/xbox-mcp), click **Connect account** and sign in to Microsoft with the account that owns your console.
 3. **Paste this into your agent.** Authorize **Play** in the [Lobu app for ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94), or add `https://lobu.ai/mcp` to Codex or Claude and authorize **Play**.
 
 ```text
