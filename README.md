@@ -13,16 +13,10 @@ Codex enters the store, collects $52, and hands back the controller. The termina
 ## Connect your Xbox
 
 1. On your Xbox, enable **Settings → Devices & connections → Remote features**. Turn on the console and launch GTA VI.
-2. Open the [Xbox connector on Lobu Play](https://play.lobu.ai/connectors/xbox-mcp). If you're new to Play, choose **Join Lobu Play** and sign in to Lobu if prompted.
-3. Choose **Connect account** to open Microsoft sign-in. Use the personal Microsoft account that owns your console. Your Xbox connection is private to you.
+2. [Connect your Xbox on Lobu Play](https://play.lobu.ai/connectors/xbox-mcp). Join Play if prompted, then choose **Connect account** and sign in with the Microsoft account that owns your console. Open [Lobu in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94) or add `https://lobu.ai/mcp` to Codex or Claude, then authorize the **Play** workspace.
+3. Ask **“What’s on my Xbox right now? Watch only.”** When you're ready, give the agent a goal and ask it to take the controller.
 
-The hosted setup runs the receiver and Microsoft OAuth app for you. The local receiver is for developers who want to run or modify the stack.
-
-## Play with an agent
-
-In ChatGPT, open the [Lobu app](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94). In Codex or Claude, add `https://lobu.ai/mcp` as an MCP server. Sign in to Lobu and grant access to the **Play** workspace.
-
-Start with **“What’s on my Xbox right now? Watch only.”** When you're ready, ask the agent to take the controller and give it a goal.
+Lobu hosts the receiver and Microsoft sign-in flow. Your Xbox connection is private to you.
 
 ## How it works
 
@@ -33,23 +27,37 @@ Start with **“What’s on my Xbox right now? Watch only.”** When you're read
 
 ## Connector tools
 
-Lobu MCP exposes these through its `run_sdk` tool. In the authorized Play workspace, the agent calls `client.operations.listAvailable({ connector_key: "xbox-mcp" })` to discover its available Xbox connection and operation schemas. It then calls `client.operations.execute({ connection_id, operation_key, input })` with the connection it discovered. For example, `operation_key: "state"` with `input: { watch: true }` reads the screen in watch mode.
+In Lobu MCP's `run_sdk`, call `client.operations.listAvailable({ connector_key: "xbox-mcp" })` to find your `connection_id` and the machine-readable schemas. Then call an operation with that connection ID. For example, this reads the screen in watch mode.
 
-| Operation | When to use it |
-| --- | --- |
-| `status` | Check whether the stream is idle, connecting, or connected without starting it. |
-| `state` | Read prompts, objectives, subtitles, markers, and recent events as structured text. Starts the stream if idle. |
-| `look` | See recent frames and the current screen in one JPEG. Includes an enlarged minimap when visible. |
-| `wait` | Wait for a specific event such as a prompt, the end of a cutscene, or a task result, with a timeout. |
-| `control` | Take the controller with `take` or hand it back with `give`. |
-| `go` | Walk toward a compass marker or drive along a visible GPS route. Returns task progress and a stop reason. |
-| `interact` | Press the button named by the on-screen prompt. Supply `expect` to require matching prompt text. |
-| `menu` | Pause, resume, read the mission from the pause menu, or read the current screen text. |
-| `press` | Tap one button, trigger, or stick direction for a specified duration. |
-| `hold` | Set up to four simultaneous inputs, each with an expiry. |
-| `release` | Release specific held inputs or all of them. |
-| `stop` | Cancel the movement task and release held inputs while keeping the stream open. |
-| `disconnect` | End the stream and remove the virtual controller. |
+```ts
+await client.operations.execute({
+  connection_id,
+  operation_key: "state",
+  input: { watch: true },
+});
+```
+
+| Operation | Required inputs | Optional inputs | Result |
+| --- | --- | --- | --- |
+| `status` | None | None | Stream status without starting it. |
+| `state` | None | `epoch`, `control_key`, `watch` | Prompts, objectives, subtitles, markers, and events. Starts the stream if idle. |
+| `look` | None | `epoch`, `control_key`, `renew_holds`, `watch` | Recent and current frames in one JPEG, with an enlarged minimap when visible. |
+| `wait` | None | `epoch`, `control_key`, `for`, `timeout_ms`, `min_change`, `renew_holds`, `image` | State and the event or timeout that ended the wait. |
+| `control` | `epoch`, `action` | `control_key` | `take` claims the controller and returns its key. `give` hands it back and requires that key. |
+| `go` | `epoch`, `target` | `control_key`, `pace`, `mode`, `stop_on`, `max_s`, `wait_ms`, `image` | Walk toward a compass marker or follow a GPS route. Returns progress and the stop reason. |
+| `interact` | `epoch` | `control_key`, `expect`, `button`, `hold_ms`, `image` | Use the prompt. `expect` checks its text and `button` supplies a fallback input. |
+| `menu` | `action` | `epoch`, `control_key`, `image` | `pause`, `resume`, `read_mission`, or `read_screen`. Only `read_screen` works without an epoch and controller key. |
+| `press` | `epoch`, `button` | `control_key`, `value`, `duration_ms`, `image` | Tap a button, trigger, or stick axis for 30–1,000 ms. |
+| `hold` | `epoch`, `inputs` | `control_key`, `image` | Hold 1–4 inputs. Each has `button` and `value`, with optional `ttl_ms` (50–10,000) and `renew`. |
+| `release` | None | `epoch`, `control_key`, `buttons` | Release the named inputs or all inputs when `buttons` is omitted. |
+| `stop` | None | `epoch`, `control_key` | Cancel movement and release inputs while keeping the stream open. |
+| `disconnect` | None | `control_key` | End the stream and remove the virtual controller. |
+
+`epoch` comes from the latest `state` or `look`. Pass the private `control_key` returned by `control take` on subsequent driver calls. The receiver enforces controller ownership separately from the schema's required fields. `watch`, `image`, `renew`, and `renew_holds` are booleans.
+
+- **`wait`** accepts a `for` array with `event`, `task_end`, `subtitle`, `objective`, `prompt`, `cutscene_end`, `gameplay`, `menu`, `banner`, or `change`. Set `timeout_ms` from 200 to 14,000 and `min_change` from 0.2 to 10 for visual change.
+- **`go`** accepts `yellow`, `blue`, `green`, `pink`, `purple`, `orange`, `red`, or `forward` as `target`. The `pace` is `walk`, `run`, or `sprint`. The `mode` is `on_foot` or `vehicle`. The `stop_on` array accepts `prompt`, `objective`, `subtitle`, and `banner`. Set `max_s` from 1 to 120 and `wait_ms` from 0 to 14,000.
+- **Controller values** use `0` or `1` for buttons, `0` to `1` for triggers, and `-1` to `1` for stick axes. A negative Y value pushes the stick forward. See the [full connector schema](connector/xbox-mcp.connector.ts) for the accepted button names, defaults, and limits.
 
 ### Design decisions
 
@@ -59,7 +67,7 @@ Lobu MCP exposes these through its `run_sdk` tool. In the authorized Play worksp
 - **Inputs expire if the agent goes quiet.** Calls use a stream epoch so inputs from an old stream are rejected after reconnecting. Held inputs expire and release if video stalls. A running `go` task stops after 15 seconds without a call from its driver that keeps it alive. The idle stream closes after five minutes.
 - **Each player signs in with their own Microsoft account.** Lobu creates a private connection and the receiver scopes the stream and controller to the signed-in Xbox account. The connector gives the agent access to the game screen and controller through Remote Play.
 
-A typical turn is `state` → `control take` → `go` → `wait` for a prompt → `interact` → verify with `state` or `look` → `control give`. See the [connector schema](connector/xbox-mcp.connector.ts) for inputs and limits and the [agent instructions](connector/xbox-live-copilot.skill.md) for the full loop.
+A typical turn is `state` → `control take` → `go` → `wait` for a prompt → `interact` → verify with `state` or `look` → `control give`. See the [agent instructions](connector/xbox-live-copilot.skill.md) for the full loop.
 
 ## Development
 
