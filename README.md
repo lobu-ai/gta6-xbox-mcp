@@ -2,7 +2,9 @@
 
 Ask ChatGPT, Codex, or another MCP client to watch and control GTA VI on your own Xbox. The hosted receiver uses Xbox Remote Play.
 
-[![Open Lobu in ChatGPT](https://img.shields.io/badge/Open-Lobu_in_ChatGPT-24292f?style=for-the-badge)](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94) · [Connect another MCP client](https://lobu.ai/mcp/)
+[![Connect Xbox (invite required)](https://img.shields.io/badge/Connect_Xbox-invite_required-107c10?style=for-the-badge)](https://app.lobu.ai/play/connectors/xbox-mcp)
+
+[Open Lobu in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94) · [Connect another MCP client](https://lobu.ai/mcp/)
 
 ## Gameplay demo
 
