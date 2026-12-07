@@ -32,25 +32,33 @@ The hosted setup runs the receiver and Microsoft OAuth app for you. The local re
 
 ## Connector tools
 
-These are operations on `xbox-mcp` in Lobu. MCP clients discover the caller's available connection through `operations.listAvailable` and invoke each operation through `operations.execute`.
+Lobu MCP exposes these through its `run_sdk` tool. In the authorized Play workspace, the agent calls `client.operations.listAvailable({ connector_key: "xbox-mcp" })` to discover its available Xbox connection and operation schemas. It then calls `client.operations.execute({ connection_id, operation_key, input })` with the connection it discovered. For example, `operation_key: "state"` with `input: { watch: true }` reads the screen in watch mode.
 
-| Operation | What it does |
+| Operation | When to use it |
 | --- | --- |
-| `status` | Check the stream without starting it. |
-| `state` | Read the game state as text, including prompts, objectives, and recent events. |
-| `look` | Get the current screen and recent frames, with the minimap when visible. |
-| `wait` | Wait for a prompt, cutscene, task result, or other screen event. |
-| `control` | Take or give back the controller. |
-| `go` | Walk toward a compass marker or drive along a visible GPS route. |
-| `interact` | Use the prompt on screen. |
-| `menu` | Pause, resume, read the mission, or read the screen text. |
-| `press` | Briefly press a button, trigger, or stick direction. |
-| `hold` | Hold up to four inputs simultaneously. |
+| `status` | Check whether the stream is idle, connecting, or connected without starting it. |
+| `state` | Read prompts, objectives, subtitles, markers, and recent events as structured text. Starts the stream if idle. |
+| `look` | See recent frames and the current screen in one JPEG. Includes an enlarged minimap when visible. |
+| `wait` | Wait for a specific event such as a prompt, the end of a cutscene, or a task result, with a timeout. |
+| `control` | Take the controller with `take` or hand it back with `give`. |
+| `go` | Walk toward a compass marker or drive along a visible GPS route. Returns task progress and a stop reason. |
+| `interact` | Press the button named by the on-screen prompt. Supply `expect` to require matching prompt text. |
+| `menu` | Pause, resume, read the mission from the pause menu, or read the current screen text. |
+| `press` | Tap one button, trigger, or stick direction for a specified duration. |
+| `hold` | Set up to four simultaneous inputs, each with an expiry. |
 | `release` | Release specific held inputs or all of them. |
-| `stop` | Stop a task and release held inputs. |
-| `disconnect` | End the Xbox stream and release the controller. |
+| `stop` | Cancel the movement task and release held inputs while keeping the stream open. |
+| `disconnect` | End the stream and remove the virtual controller. |
 
-`state` and `look` support `watch: true` for observing the game while someone else plays. The agent uses `control` before sending inputs. See the [connector schema](connector/xbox-mcp.connector.ts) and the [agent instructions](connector/xbox-live-copilot.skill.md) for details.
+### Design decisions
+
+- **Text for routine decisions, images for visual context.** `state` gives the agent a compact view of the HUD and recent events. `look` adds a contact sheet so the agent can see a transient prompt or scene change that occurred between calls. `wait` lets the receiver watch for an event through a cutscene or during a drive.
+- **The agent chooses the goal, the receiver handles steering.** The receiver reads frames and adjusts the virtual sticks between MCP calls. This keeps steering responsive to the onscreen route while the agent decides what to do next. Vehicle `go` needs a visible GPS route and stops if it loses the route. Timed `press` and `hold` calls handle moves outside that task.
+- **Watching and driving have different permissions.** `state` and `look` accept `watch: true`. Watch calls leave the driver's event history and task timer alone. A successful `control take` returns a private controller key for later inputs. When the receiver detects the player taking over with their physical controller, it stops the task and releases the virtual inputs.
+- **Inputs expire if the agent goes quiet.** Calls use a stream epoch so inputs from an old stream are rejected after reconnecting. Held inputs expire and release if video stalls. A running `go` task stops after 15 seconds without a call from its driver that keeps it alive. The idle stream closes after five minutes.
+- **Each player signs in with their own Microsoft account.** Lobu creates a private connection and the receiver scopes the stream and controller to the signed-in Xbox account. The connector gives the agent access to the game screen and controller through Remote Play.
+
+A typical turn is `state` → `control take` → `go` → `wait` for a prompt → `interact` → verify with `state` or `look` → `control give`. See the [connector schema](connector/xbox-mcp.connector.ts) for inputs and limits and the [agent instructions](connector/xbox-live-copilot.skill.md) for the full loop.
 
 ## Development
 
