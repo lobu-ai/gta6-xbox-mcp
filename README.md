@@ -2,7 +2,7 @@
 
 Ask ChatGPT, Codex, or another MCP client to watch and control GTA VI on your own Xbox. The hosted receiver uses Xbox Remote Play.
 
-[![Try Lobu Play](https://img.shields.io/badge/Try_Lobu_Play-107c10?style=for-the-badge)](https://play.lobu.ai/)
+[![Connect Xbox (invite required)](https://img.shields.io/badge/Connect_Xbox-invite_required-107c10?style=for-the-badge)](https://app.lobu.ai/play/connectors/xbox-mcp)
 
 [Open Lobu in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94) · [Connect another MCP client](https://lobu.ai/mcp/)
 
@@ -14,11 +14,12 @@ Codex enters the store, collects $52, and hands back the controller. The termina
 
 ## Connect your Xbox
 
+**Hosted Xbox access is currently invitation-only.** If you already have access to the Play workspace:
+
 1. On your Xbox, enable **Settings → Devices & connections → Remote features**. Turn on the console and launch GTA VI.
-2. Open [Lobu Play](https://play.lobu.ai/) and choose **Join Lobu Play**. Sign in to Lobu if prompted.
-3. Open the [Xbox connector](https://play.lobu.ai/connectors/xbox-mcp), choose **Connect account**, and sign in with the personal Microsoft account that owns your console. Your Xbox connection is private to you.
-4. Open the [Lobu app in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94) and authorize the Play workspace. For Codex, Claude, or another MCP client, connect to `https://lobu.ai/mcp` and authorize that same workspace.
-5. Ask **“What’s on my Xbox right now? Watch only.”** When you're ready, ask the agent to take the controller and give it a goal.
+2. In Lobu Play, open the [Xbox connection](https://app.lobu.ai/play/connectors/xbox-mcp) and sign in with the personal Microsoft account that owns the console.
+3. Open the [Lobu app in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94) and authorize the Play workspace. For Codex, Claude, or another MCP client, connect to `https://lobu.ai/mcp` and authorize that same workspace.
+4. Ask **“What’s on my Xbox right now? Watch only.”** When you're ready, ask the agent to take the controller and give it a goal.
 
 The hosted setup runs the receiver and Microsoft OAuth app for you. The local receiver is for developers who want to run or modify the stack.
 
