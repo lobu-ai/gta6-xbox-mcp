@@ -12,9 +12,13 @@ Codex earns $52 and hands back the controller. The terminal replays the recorded
 
 ## Connect your Xbox
 
-1. On your Xbox, enable **Settings → Devices & connections → Remote features**. Turn on the console and launch GTA VI.
-2. Sign in above and join Play if prompted. On the [Xbox connector page](https://play.lobu.ai/connectors/xbox-mcp), choose **Connect account** to grant Xbox access with the Microsoft account that owns your console. Then authorize **Play** in [ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94), or add `https://lobu.ai/mcp` to Codex or Claude and authorize **Play** there.
-3. Ask **“What’s on my Xbox right now? Watch only.”**
+1. **Sign in to Play** with the Microsoft button above.
+2. **Connect your Xbox.** Turn on **Settings → Devices & connections → Remote features** on your console and launch GTA VI. On the [Xbox connector page](https://play.lobu.ai/connectors/xbox-mcp), click **Connect account** and grant Xbox access with the Microsoft account that owns your console.
+3. **Paste this into your agent.** Authorize **Play** in the [Lobu app for ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a73b856e4348191a97dc8e3a1e58a94), or add `https://lobu.ai/mcp` to Codex or Claude and authorize **Play**.
+
+```text
+Use Lobu MCP in the Play workspace to look at my connected Xbox and tell me what’s on screen. Watch only and leave the controller with me.
+```
 
 Your Xbox connection is private to you.
 
