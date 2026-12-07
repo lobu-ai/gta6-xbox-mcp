@@ -6,13 +6,13 @@ Control GTA VI on your own Xbox from Codex or another MCP client. The receiver s
 
 ## Gameplay demo
 
-[![Watch Codex control an Xbox and collect $52 in-game](docs/lobu-play-demo.jpg)](docs/lobu-play-demo.mp4)
+https://github.com/user-attachments/assets/a551c17f-fc1c-45fa-b9b5-2c54ff8a2235
 
 Codex enters the store, collects $52, and hands back the controller. The terminal replays the recorded MCP calls alongside the game and controller inputs. [Download the 47-second MP4](docs/lobu-play-demo.mp4).
 
 ## Using Lobu Cloud
 
-Open your Lobu Cloud workspace and install the [Xbox connector source](connector/xbox-mcp.connector.ts) as a custom connector. Live play requires a Microsoft OAuth app for personal accounts, the Microsoft account that owns your Remote Play-enabled Xbox, and a receiver reachable from Cloud. The Xbox gameplay connector currently requires this setup in each workspace. Use the simulator below to try the receiver without an Xbox or Microsoft sign-in.
+Open your Lobu Cloud workspace and install the [Xbox connector source](connector/xbox-mcp.connector.ts) as a custom connector. Live play requires a Microsoft OAuth app for personal accounts, the Microsoft account that owns your Remote Play-enabled Xbox, and a receiver reachable from Lobu Cloud. Set `receiver_origin` to the receiver’s HTTPS address. The Xbox gameplay connector currently requires this setup in each workspace. Use the simulator below to try the receiver without an Xbox or Microsoft sign-in.
 
 ## Run the receiver
 
