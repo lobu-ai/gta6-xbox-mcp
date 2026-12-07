@@ -6,7 +6,7 @@ Play GTA VI on your Xbox with an AI agent.
 
 ## Gameplay demo
 
-https://github.com/user-attachments/assets/a551c17f-fc1c-45fa-b9b5-2c54ff8a2235
+https://github.com/user-attachments/assets/d7a9578c-05d0-4eec-b59e-49e12d514d22
 
 Two runs, one layout. Gameplay stays on the left, with the action log and controller inputs on the right.
 
